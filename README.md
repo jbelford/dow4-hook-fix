@@ -43,7 +43,7 @@ This builds against the BepInEx in the game folder and copies the DLL to `BepInE
 
 "Already correct" means Il2CppInterop found the right function by itself. If both lines say that, the patcher is no longer needed.
 
-Tested on Patch 2 (Unity 6000.3.23f1), at startup and in the menu.
+Tested on Patch 2 (Unity 6000.3.23f1) with a full skirmish match, Unity logging on.
 
 ## Related
 
