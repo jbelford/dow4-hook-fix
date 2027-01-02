@@ -41,6 +41,9 @@ public sealed class Patcher : BasePatcher
         var harmony = new Harmony(Id);
         Override(harmony, "MetadataCache_GetTypeInfoFromTypeDefinitionIndex_Hook", nameof(FixTypeInfoLookup));
         Override(harmony, "Class_GetFieldDefaultValue_Hook", nameof(FixFieldDefaultValue));
+#if IMGUI
+        ImguiRepair.Apply(Log);
+#endif
     }
 
     private void Override(Harmony harmony, string hookName, string postfix)

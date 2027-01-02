@@ -23,6 +23,12 @@ Il2CppInterop, the library BepInEx uses to connect mods to the game, intercepts 
 
 The patcher corrects both before they are used. It finds the functions on each launch by following calls from named ones, so there are no fixed addresses. If the code is not laid out as expected, it logs a warning and leaves Il2CppInterop's choice alone.
 
+### Settings windows do not draw, or crash the game
+
+Mods such as Configuration Manager draw their windows with IMGUI, Unity's old built-in UI. Dawn of War 4 was built without parts of it. Il2CppInterop restores what it can, but 14 functions that settings windows use, or close relatives of them, still fail. Six of those crash the game.
+
+On each launch, the patcher makes a repaired copy of `UnityEngine.IMGUIModule.dll` in `BepInEx\cache\DoW4HookFix` and loads that instead. The original is not changed. `GUI.DrawTexture` cannot draw borders, rounded corners or cropped images this way.
+
 It does nothing in other games.
 
 ## Requirements
@@ -41,6 +47,8 @@ dotnet build -c Release -t:Deploy
 
 This builds against the BepInEx in the game folder and copies the DLL to `BepInEx\patchers\DoW4HookFix`. It must be in `patchers`, not `plugins`. If the game is not in the default Steam folder, add `-p:GameDir="D:\...\DawnOfWar4\DawnOfWar4"`.
 
+If you have not started the game with this patcher before, start it once, close it and run the command again. The first build leaves out the settings window repair, because it needs files that BepInEx creates on that launch.
+
 ## Check that it worked
 
 The first launch takes about a minute longer. `BepInEx\LogOutput.log` will show the Cpp2IL error, then:
@@ -50,20 +58,17 @@ The first launch takes about a minute longer. `BepInEx\LogOutput.log` will show 
 [Message:DoW4 Hook Fix] Interop assemblies generated
 ```
 
-Every launch should have one line for each function. The addresses change between game versions:
+Every launch should have these lines. The addresses change between game versions:
 
 ```
+[Info   :DoW4 Hook Fix] Repaired 14 IMGUI functions
 [Info   :DoW4 Hook Fix] GetTypeInfoFromTypeDefinitionIndex: corrected GameAssembly+0x3E9540 (.text) to GameAssembly+0x3E9580 (.text)
 [Info   :DoW4 Hook Fix] GetDefaultFieldValue: corrected GameAssembly+0x29C6AB0 (il2cpp) to GameAssembly+0x3E9830 (.text)
 ```
 
 "Already correct" means Il2CppInterop found the right function by itself. If both lines say that and the first launch has no Cpp2IL error, the patcher is no longer needed.
 
-Tested on Patch 2 (Unity 6000.3.23f1) with build 794 and Unity logging on: first launch, later launches and a skirmish.
-
-## Known limits
-
-Mods that draw windows with Unity's old built-in UI (IMGUI), such as Configuration Manager, still do not work. The game was built without some of the functions they need.
+Tested on Patch 2 (Unity 6000.3.23f1) with build 794 and Unity logging on: first launch, later launches and a skirmish. Configuration Manager 19.1 was tested in the menu and in a skirmish.
 
 ## Related
 
