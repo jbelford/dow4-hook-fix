@@ -20,11 +20,19 @@ public sealed class Patcher : BasePatcher
 
     private static ManualLogSource _log;
 
-    public override void Initialize()
+    private static bool IsDawnOfWar4 => string.Equals(Paths.ProcessName, GameProcess, StringComparison.OrdinalIgnoreCase);
+
+    // BepInEx reads the interop assemblies after creating patchers but before Initialize, so they must exist by then.
+    public Patcher()
     {
         _log = Log;
+        if (IsDawnOfWar4)
+            InteropGeneration.RetryIfFailed(Log);
+    }
 
-        if (!string.Equals(Paths.ProcessName, GameProcess, StringComparison.OrdinalIgnoreCase))
+    public override void Initialize()
+    {
+        if (!IsDawnOfWar4)
         {
             Log.LogWarning($"Only for {GameProcess}, doing nothing in {Paths.ProcessName}");
             return;
